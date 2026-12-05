@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -51,6 +51,8 @@ jobs:
           node-version: "20"
       - name: Shared copies are in sync with the pinned squirrelgo-shared
         run: bash SquirrelGo-Apps/shared/tools/sync-shared.sh --check
+      - name: Generated stroke, alphabet and kanji files match the pinned data
+        run: python3 SquirrelGo-Apps/shared/tools/gen-app-data.py --check
       - run: pip install numpy pillow fonttools
       - name: Cache reference fonts
         uses: actions/cache@v4
