@@ -6,7 +6,7 @@ This is a **new open implementation** inspired by the discontinued TenguGo Kanji
 
 ## Install the APK
 
-The release file is [`SquirrelGoKanji.apk`](https://github.com/squirelworks/LanguageStudentDesk/releases/latest/download/SquirrelGoKanji.apk), the native app, package `com.squirelworks.squirrelgokanji`, signed with the committed debug key. The WebView shell is archived at `archive/webview/kanji/` and is not built. A test APK can be built by hand with the `SquirrelGo test APK` workflow, choosing `kanji-native`.
+The release file is [`SquirrelGoKanji.apk`](https://github.com/squirrelgo-institute/squirrelgo-kanji/releases/latest/download/SquirrelGoKanji.apk), the native app, package `com.squirelworks.squirrelgokanji`, signed with the committed debug key. The WebView shell is archived at `archive/webview/kanji/` and is not built. A test APK can be built by hand with the `SquirrelGo test APK` workflow, choosing `kanji-native`.
 
 - Package id: `com.squirelworks.squirrelgokanji`
 - Min Android: 7.0 (API 24)
