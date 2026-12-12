@@ -24,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -141,6 +143,14 @@ fun KanjiApp(
         stack = if (next == Page.Home) listOf(Page.Home) else listOf(Page.Home, next)
         scrollStep++
     }
+    fun stepDetail(delta: Int) {
+        val current = stack.last() as? Page.Detail ?: return
+        if (current.review.isNotEmpty()) {
+            val count = current.review.size
+            val index = (current.reviewIndex + delta + count) % count
+            replace(current.copy(char = current.review[index], reviewIndex = index))
+        }
+    }
     fun back() {
         onStopAudio()
         if (stack.size > 1) {
@@ -223,6 +233,9 @@ fun KanjiApp(
         else -> ""
     }
     MaterialTheme(colorScheme = colors) {
+        // Text with no colour of its own uses the content colour, which defaults to
+        // black; set it from the scheme so dark mode gets light text.
+        CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 val wide = maxWidth >= 840.dp
@@ -245,7 +258,17 @@ fun KanjiApp(
                             onApps = { suiteOpen = true },
                         )
                         Column(
-                            Modifier.weight(1f).verticalScroll(rememberPageScrollState(scrollStep)).padding(16.dp),
+                            Modifier.weight(1f).swipePrevNext { delta ->
+                                // Swipe left (-1) goes back or to the previous card, swipe right (+1)
+                                // goes to the next card. Other pages have no "next", so a right swipe
+                                // does nothing there.
+                                val current = stack.last()
+                                if (current is Page.Detail && current.review.isNotEmpty()) {
+                                    stepDetail(delta)
+                                } else if (delta < 0) {
+                                    back()
+                                }
+                            }.verticalScroll(rememberPageScrollState(scrollStep)).padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             when (val current = page) {
@@ -281,13 +304,7 @@ fun KanjiApp(
                                     onTab = { replace(current.copy(tab = it)) },
                                     onSpeak = ::say,
                                     onLookup = ::lookup,
-                                    onStep = { delta ->
-                                        if (current.review.isNotEmpty()) {
-                                            val count = current.review.size
-                                            val index = (current.reviewIndex + delta + count) % count
-                                            replace(current.copy(char = current.review[index], reviewIndex = index))
-                                        }
-                                    },
+                                    onStep = { delta -> stepDetail(delta) },
                                     onOpenUrl = onOpenUrl,
                                 )
                                 Page.Onyomi -> OnyomiPage(bundle) { push(Page.Group(it)) }
@@ -334,6 +351,7 @@ fun KanjiApp(
                     color = MaterialTheme.colorScheme.inverseOnSurface,
                 )
             }
+        }
         }
     }
 }
